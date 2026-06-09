@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HomeVista Admin Panel</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary-color: #64748b;
+            --dark-color: #1e293b;
+            --light-color: #f8fafc;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --info-color: #06b6d4;
+            --sidebar-width: 280px;
+            --sidebar-collapsed-width: 80px;
+            --header-height: 70px;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f1f5f9;
+            overflow-x: hidden;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: var(--dark-color);
+            color: white;
+            transition: var(--transition);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .sidebar.collapsed {
+            width: var(--sidebar-collapsed-width);
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .sidebar-brand i {
+            margin-right: 0.75rem;
+            font-size: 1.75rem;
+        }
+
+        .sidebar.collapsed .sidebar-brand span {
+            display: none;
+        }
+
+        .sidebar-toggle {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.25rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            transition: var(--transition);
+        }
+
+        .sidebar-toggle:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar.collapsed .sidebar-toggle {
+            display: none;
+        }
+
+        .sidebar-menu {
+            padding: 1rem 0;
+        }
+
+        .menu-section {
+            padding: 0.5rem 1.5rem;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: rgba(255, 255, 255, 0.5);
+            margin-top: 1rem;
+        }
+
+        .sidebar.collapsed .menu-section {
+            display: none;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 0.875rem 1.5rem;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .menu-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .menu-item.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .menu-item i {
+            font-size: 1.25rem;
+            margin-right: 1rem;
+            width: 24px;
+            text-align: center;
+        }
+
+        .sidebar.collapsed .menu-item span {
+            display: none;
+        }
+
+        .sidebar.collapsed .menu-item {
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .sidebar.collapsed .menu-item i {
+            margin-right: 0;
+        }
+
+        .menu-badge {
+            margin-left: auto;
+            background: var(--danger-color);
+            color: white;
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 1rem;
+        }
+
+        .sidebar.collapsed .menu-badge {
+            display: none;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            transition: var(--transition);
+            min-height: 100vh;
+        }
+
+        .main-content.collapsed {
+            margin-left: var(--sidebar-collapsed-width);
+        }
+
+        /* Header */
+        .admin-header {
+            position: fixed;
+            top: 0;
+            right: 0;
+            left: var(--sidebar-width);
+            height: var(--header-height);
+            background: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+            z-index: 999;
+            transition: var(--transition);
+        }
+
+        .admin-header.collapsed {
+            left: var(--sidebar-collapsed-width);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .mobile-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--dark-color);
+            cursor: pointer;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-box input {
+            width: 300px;
+            padding: 0.625rem 1rem 0.625rem 2.75rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            transition: var(--transition);
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--secondary-color);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .header-icon {
+            position: relative;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 0.5rem;
+            color: var(--secondary-color);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .header-icon:hover {
+            background: var(--light-color);
+            color: var(--primary-color);
+        }
+
+        .header-icon .badge {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 18px;
+            height: 18px;
+            background: var(--danger-color);
+            color: white;
+            font-size: 0.625rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            transition: var(--transition);
+        }
+
+        .user-profile:hover {
+            background: var(--light-color);
+        }
+
+        .user-profile img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .user-info {
+            text-align: left;
+        }
+
+        .user-info .name {
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: var(--dark-color);
+        }
+
+        .user-info .role {
+            font-size: 0.75rem;
+            color: var(--secondary-color);
+        }
+
+        /* Page Content */
+        .page-content {
+            margin-top: var(--header-height);
+            padding: 2rem;
+        }
+
+        .page-header {
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--dark-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .page-subtitle {
+            color: var(--secondary-color);
+            font-size: 0.875rem;
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            color: var(--secondary-color);
+        }
+
+        .breadcrumb a {
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+
+        .breadcrumb a:hover {
+            text-decoration: underline;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .stat-icon.primary {
+            background: rgba(37, 99, 235, 0.1);
+            color: var(--primary-color);
+        }
+
+        .stat-icon.success {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+        }
+
+        .stat-icon.warning {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning-color);
+        }
+
+        .stat-icon.info {
+            background: rgba(6, 182, 212, 0.1);
+            color: var(--info-color);
+        }
+
+        .stat-trend {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .stat-trend.up {
+            color: var(--success-color);
+        }
+
+        .stat-trend.down {
+            color: var(--danger-color);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark-color);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            color: var(--secondary-color);
+            font-size: 0.875rem;
+        }
+
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: 1rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            border: none;
+        }
+
+        .card-header {
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 1.25rem 1.5rem;
+            border-radius: 1rem 1rem 0 0 !important;
+        }
+
+        .card-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--dark-color);
+            margin: 0;
+        }
+
+        .card-body {
+            padding: 1.5rem;
+        }
+
+        /* Tables */
+        .table-responsive {
+            border-radius: 0.5rem;
+        }
+
+        .table {
+            margin: 0;
+        }
+
+        .table thead th {
+            background: var(--light-color);
+            border: none;
+            padding: 1rem;
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: var(--secondary-color);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .table tbody td {
+            padding: 1rem;
+            vertical-align: middle;
+            border-color: #e2e8f0;
+        }
+
+        .table tbody tr:hover {
+            background: var(--light-color);
+        }
+
+        .property-thumb {
+            width: 60px;
+            height: 45px;
+            border-radius: 0.5rem;
+            object-fit: cover;
+        }
+
+        .status-badge {
+            padding: 0.375rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-badge.active {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+        }
+
+        .status-badge.pending {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning-color);
+        }
+
+        .status-badge.sold {
+            background: rgba(37, 99, 235, 0.1);
+            color: var(--primary-color);
+        }
+
+        .status-badge.inactive {
+            background: rgba(100, 116, 139, 0.1);
+            color: var(--secondary-color);
+        }
+
+        .action-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 0.5rem;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .action-btn.view {
+            background: rgba(37, 99, 235, 0.1);
+            color: var(--primary-color);
+        }
+
+        .action-btn.edit {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning-color);
+        }
+
+        .action-btn.delete {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger-color);
+        }
+
+        .action-btn:hover {
+            transform: scale(1.1);
+        }
+
+        /* Charts */
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        /* Recent Activity */
+        .activity-item {
+            display: flex;
+            gap: 1rem;
+            padding: 1rem 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .activity-icon.property {
+            background: rgba(37, 99, 235, 0.1);
+            color: var(--primary-color);
+        }
+
+        .activity-icon.user {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+        }
+
+        .activity-icon.inquiry {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning-color);
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-title {
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: var(--dark-color);
+            margin-bottom: 0.25rem;
+        }
+
+        .activity-time {
+            font-size: 0.75rem;
+            color: var(--secondary-color);
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .quick-action-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            background: var(--light-color);
+            border-radius: 0.75rem;
+            border: 2px dashed #e2e8f0;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+            color: var(--dark-color);
+        }
+
+        .quick-action-btn:hover {
+            border-color: var(--primary-color);
+            background: rgba(37, 99, 235, 0.05);
+            color: var(--primary-color);
+        }
+
+        .quick-action-btn i {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .quick-action-btn span {
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        /* Top Agents */
+        .agent-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .agent-item:last-child {
+            border-bottom: none;
+        }
+
+        .agent-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .agent-info {
+            flex: 1;
+        }
+
+        .agent-name {
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: var(--dark-color);
+        }
+
+        .agent-stats {
+            font-size: 0.75rem;
+            color: var(--secondary-color);
+        }
+
+        .agent-performance {
+            text-align: right;
+        }
+
+        .agent-sales {
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .agent-label {
+            font-size: 0.75rem;
+            color: var(--secondary-color);
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 992px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.mobile-open {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .admin-header {
+                left: 0;
+            }
+
+            .mobile-toggle {
+                display: block;
+            }
+
+            .search-box input {
+                width: 200px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .user-info {
+                display: none;
+            }
+
+            .search-box {
+                display: none;
+            }
+
+            .page-content {
+                padding: 1rem;
+            }
+
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Overlay for mobile */
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+        }
+
+        .sidebar-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <a href="index.html" class="sidebar-brand">
+                <i class="bi bi-building"></i>
+                <span>HomeVista</span>
+            </a>
+            <button class="sidebar-toggle" id="sidebarToggle" title="Toggle Sidebar">
+                <i class="bi bi-chevron-left"></i>
+            </button>
+        </div>
+
+        <nav class="sidebar-menu">
+            <div class="menu-section">Main</div>
+            <a href="#" class="menu-item active">
+                <i class="bi bi-grid-1x2-fill"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <div class="menu-section">Property Management</div>
+            <a href="#" class="menu-item">
+                <i class="bi bi-house-door"></i>
+                <span>All Properties</span>
+                <span class="menu-badge">156</span>
+            </a>
+            <a href="#" class="menu-item">
+                <i class="bi bi-plus-circle"></i>
+                <span>Add Property</span>
+            </a>
+            <a href="#" class="menu-item">
+                <i class="bi bi-tags"></i>
+                <span>Categories</span>
+            </a>
+            <a href="#" class="menu-item">
+                <i class="bi bi-geo-alt"></i>
+                <span>Locations</span>
+            </a>
+
+            <div class="menu-section">User Management</div>
+            <a href="#" class="menu-item">
+                <i class="bi bi-people"></i>
+                <span>All Users</span>
+                <span class="menu-badge">2.4k</span>
+            </a>
+            <a href="#" class="menu-item">
+                <i class="bi bi-person-plus"></i>
+                <span>Add User</span>
+            </a>
+            <a href="#" class="menu-item">
+                <i class="bi bi-person-badge"></i>
+                <span>Agents</span>
+                <span class="menu-badge">48</span>
+            </a>
+
+            <div class="menu-section">Transactions</div>
+            <a href="#" class="menu-item">
+                <i class="bi bi-cart-check"></i>
+                <span>Sales</span>
+            </a>
+            <a href="#" class="menu-item">
+                <i class="bi bi-key"></i>
+                <span>Rentals</span>
+            </a>
+            <a href="#" class="menu-item">
+                <i class="bi bi-chat-left-text"></i>
+                <span>Inquiries</span>
+                <span class="menu-badge">23</span>
+            </a>
+
+            <div class="menu-section">Reports</div>
+            <a href="#" class="menu-item">
+                <i class="bi bi-graph-up"></i>
+                <span>Analytics</span>
+            </a>
+            <a href="#" class="menu-item">
+                <i class="bi bi-file-earmark-bar-graph"></i>
+                <span>Reports</span>
+            </a>
+
+            <div class="menu-section">Settings</div>
+            <a href="#" class="menu-item">
+                <i class="bi bi-gear"></i>
+                <span>Settings</span>
+            </a>
+            <a href="#" class="menu-item">
+                <i class="bi bi-question-circle"></i>
+                <span>Help & Support</span>
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <!-- Header -->
+        <header class="admin-header" id="adminHeader">
+            <div class="header-left">
+                <button class="mobile-toggle" id="mobileToggle">
+                    <i class="bi bi-list"></i>
+                </button>
+                <div class="search-box">
+                    <i class="bi bi-search"></i>
+                    <input type="text" placeholder="Search properties, users, agents...">
+                </div>
+            </div>
+
+            <div class="header-right">
+                <div class="header-icon">
+                    <i class="bi bi-bell"></i>
+                    <span class="badge">5</span>
+                </div>
+                <div class="header-icon">
+                    <i class="bi bi-envelope"></i>
+                    <span class="badge">12</span>
+                </div>
+                <div class="user-profile">
+                    <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop" alt="Admin">
+                    <div class="user-info">
+                        <div class="name">John Smith</div>
+                        <div class="role">Super Admin</div>
+                    </div>
+                    <i class="bi bi-chevron-down"></i>
+                </div>
+            </div>
+        </header>
+
+        <!-- Page Content -->
+        <main class="page-content">
+            <div class="page-header">
+                <div class="breadcrumb">
+                    <a href="#">Home</a>
+                    <i class="bi bi-chevron-right"></i>
+                    <span>Dashboard</span>
+                </div>
+                <h1 class="page-title">Dashboard Overview</h1>
+                <p class="page-subtitle">Welcome back, John! Here's what's happening with your properties today.</p>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <div class="stat-icon primary">
+                            <i class="bi bi-house-door"></i>
+                        </div>
+                        <div class="stat-trend up">
+                            <i class="bi bi-arrow-up"></i>
+                            12%
+                        </div>
+                    </div>
+                    <div class="stat-value">1,548</div>
+                    <div class="stat-label">Total Properties</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <div class="stat-icon success">
+                            <i class="bi bi-people"></i>
+                        </div>
+                        <div class="stat-trend up">
+                            <i class="bi bi-arrow-up"></i>
+                            8%
+                        </div>
+                    </div>
+                    <div class="stat-value">24,521</div>
+                    <div class="stat-label">Total Users</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <div class="stat-icon warning">
+                            <i class="bi bi-cash-stack"></i>
+                        </div>
+                        <div class="stat-trend up">
+                            <i class="bi bi-arrow-up"></i>
+                            23%
+                        </div>
+                    </div>
+                    <div class="stat-value">$8.4M</div>
+                    <div class="stat-label">Total Revenue</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <div class="stat-icon info">
+                            <i class="bi bi-cart-check"></i>
+                        </div>
+                        <div class="stat-trend down">
+                            <i class="bi bi-arrow-down"></i>
+                            3%
+                        </div>
+                    </div>
+                    <div class="stat-value">342</div>
+                    <div class="stat-label">Properties Sold</div>
+                </div>
+            </div>
+
+            <!-- Main Content Grid -->
+            <div class="row g-4">
+                <!-- Recent Properties -->
+                <div class="col-lg-8">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="card-title">Recent Properties</h5>
+                            <a href="#" class="btn btn-sm btn-primary">View All</a>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Property</th>
+                                            <th>Location</th>
+                                            <th>Price</th>
+                                            <th>Status</th>
+                                            <th>Agent</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <div class="d-flex align-items-center gap-3">
+                                                    <img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=100&h=100&fit=crop" class="property-thumb" alt="Property">
+                                                    <div>
+                                                        <div class="fw-bold">Modern Luxury Villa</div>
+                                                        <small class="text-muted">4 Beds • 3 Baths</small>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>New York, USA</td>
+                                            <td class="fw-bold">$450,000</td>
+                                            <td><span class="status-badge active">Active</span></td>
+                                            <td>John Smith</td>
+                                            <td>
+                                                <button class="action-btn view" title="View Property"><i class="bi bi-eye"></i></button>
+                                                <button class="action-btn edit" title="Edit Property"><i class="bi bi-pencil"></i></button>
+                                                <button class="action-btn delete" title="Delete Property"><i class="bi bi-trash"></i></button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <div class="d-flex align-items-center gap-3">
+                                                    <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=100&h=100&fit=crop" class="property-thumb" alt="Property">
+                                                    <div>
+                                                        <div class="fw-bold">Elegant Family House</div>
+                                                        <small class="text-muted">5 Beds • 4 Baths</small>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>Los Angeles, USA</td>
+                                            <td class="fw-bold">$2,500/mo</td>
+                                            <td><span class="status-badge pending">Pending</span></td>
+                                            <td>Sarah Johnson</td>
+                                            <td>
+                                                <button class="action-btn view" title="View Property"><i class="bi bi-eye"></i></button>
+                                                <button class="action-btn edit" title="Edit Property"><i class="bi bi-pencil"></i></button>
+                                                <button class="action-btn delete" title="Delete Property"><i class="bi bi-trash"></i></button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <div class="d-flex align-items-center gap-3">
+                                                    <img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=100&h=100&fit=crop" class="property-thumb" alt="Property">
+                                                    <div>
+                                                        <div class="fw-bold">Downtown Apartment</div>
+                                                        <small class="text-muted">2 Beds • 2 Baths</small>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>Chicago, USA</td>
+                                            <td class="fw-bold">$320,000</td>
+                                            <td><span class="status-badge sold">Sold</span></td>
+                                            <td>Michael Brown</td>
+                                            <td>
+                                                <button class="action-btn view" title="View Property"><i class="bi bi-eye"></i></button>
+                                                <button class="action-btn edit" title="Edit Property"><i class="bi bi-pencil"></i></button>
+                                                <button class="action-btn delete" title="Delete Property"><i class="bi bi-trash"></i></button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <div class="d-flex align-items-center gap-3">
+                                                    <img src="https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?w=100&h=100&fit=crop" class="property-thumb" alt="Property">
+                                                    <div>
+                                                        <div class="fw-bold">Beachfront Paradise</div>
+                                                        <small class="text-muted">3 Beds • 2 Baths</small>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>Miami, USA</td>
+                                            <td class="fw-bold">$680,000</td>
+                                            <td><span class="status-badge active">Active</span></td>
+                                            <td>Emily Davis</td>
+                                            <td>
+                                                <button class="action-btn view" title="View Property"><i class="bi bi-eye"></i></button>
+                                                <button class="action-btn edit" title="Edit Property"><i class="bi bi-pencil"></i></button>
+                                                <button class="action-btn delete" title="Delete Property"><i class="bi bi-trash"></i></button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <div class="d-flex align-items-center gap-3">
+                                                    <img src="https://images.unsplash.com/photo-1600573472550-8090b5e0745e?w=100&h=100&fit=crop" class="property-thumb" alt="Property">
+                                                    <div>
+                                                        <div class="fw-bold">Mountain Retreat</div>
+                                                        <small class="text-muted">3 Beds • 2 Baths</small>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>Colorado, USA</td>
+                                            <td class="fw-bold">$290,000</td>
+                                            <td><span class="status-badge inactive">Inactive</span></td>
+                                            <td>David Wilson</td>
+                                            <td>
+                                                <button class="action-btn view" title="View Property"><i class="bi bi-eye"></i></button>
+                                                <button class="action-btn edit" title="Edit Property"><i class="bi bi-pencil"></i></button>
+                                                <button class="action-btn delete" title="Delete Property"><i class="bi bi-trash"></i></button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column -->
+                <div class="col-lg-4">
+                    <!-- Quick Actions -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="card-title">Quick Actions</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="quick-actions">
+                                <a href="#" class="quick-action-btn">
+                                    <i class="bi bi-plus-circle"></i>
+                                    <span>Add Property</span>
+                                </a>
+                                <a href="#" class="quick-action-btn">
+                                    <i class="bi bi-person-plus"></i>
+                                    <span>Add User</span>
+                                </a>
+                                <a href="#" class="quick-action-btn">
+                                    <i class="bi bi-file-earmark-text"></i>
+                                    <span>Generate Report</span>
+                                </a>
+                                <a href="#" class="quick-action-btn">
+                                    <i class="bi bi-gear"></i>
+                                    <span>Settings</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title">Recent Activity</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="activity-item">
+                                <div class="activity-icon property">
+                                    <i class="bi bi-house-door"></i>
+                                </div>
+                                <div class="activity-content">
+                                    <div class="activity-title">New property listed</div>
+                                    <div class="activity-time">Modern Luxury Villa added by John Smith</div>
+                                    <div class="activity-time">2 minutes ago</div>
+                                </div>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-icon user">
+                                    <i class="bi bi-person"></i>
+                                </div>
+                                <div class="activity-content">
+                                    <div class="activity-title">New user registered</div>
+                                    <div class="activity-time">Emily Davis created an account</div>
+                                    <div class="activity-time">15 minutes ago</div>
+                                </div>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-icon inquiry">
+                                    <i class="bi bi-chat-left-text"></i>
+                                </div>
+                                <div class="activity-content">
+                                    <div class="activity-title">New inquiry received</div>
+                                    <div class="activity-time">Michael Brown inquired about Beach House</div>
+                                    <div class="activity-time">1 hour ago</div>
+                                </div>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-icon property">
+                                    <i class="bi bi-check-circle"></i>
+                                </div>
+                                <div class="activity-content">
+                                    <div class="activity-title">Property sold</div>
+                                    <div class="activity-time">Downtown Apartment sold for $320,000</div>
+                                    <div class="activity-time">3 hours ago</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Row -->
+            <div class="row g-4 mt-4">
+                <!-- Top Agents -->
+                <div class="col-lg-6">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="card-title">Top Performing Agents</h5>
+                            <a href="#" class="btn btn-sm btn-outline-primary">View All</a>
+                        </div>
+                        <div class="card-body">
+                            <div class="agent-item">
+                                <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop" class="agent-avatar" alt="Agent">
+                                <div class="agent-info">
+                                    <div class="agent-name">John Smith</div>
+                                    <div class="agent-stats">48 properties sold</div>
+                                </div>
+                                <div class="agent-performance">
+                                    <div class="agent-sales">$2.4M</div>
+                                    <div class="agent-label">Total Sales</div>
+                                </div>
+                            </div>
+                            <div class="agent-item">
+                                <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop" class="agent-avatar" alt="Agent">
+                                <div class="agent-info">
+                                    <div class="agent-name">Sarah Johnson</div>
+                                    <div class="agent-stats">42 properties sold</div>
+                                </div>
+                                <div class="agent-performance">
+                                    <div class="agent-sales">$1.8M</div>
+                                    <div class="agent-label">Total Sales</div>
+                                </div>
+                            </div>
+                            <div class="agent-item">
+                                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop" class="agent-avatar" alt="Agent">
+                                <div class="agent-info">
+                                    <div class="agent-name">Michael Brown</div>
+                                    <div class="agent-stats">38 properties sold</div>
+                                </div>
+                                <div class="agent-performance">
+                                    <div class="agent-sales">$1.5M</div>
+                                    <div class="agent-label">Total Sales</div>
+                                </div>
+                            </div>
+                            <div class="agent-item">
+                                <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop" class="agent-avatar" alt="Agent">
+                                <div class="agent-info">
+                                    <div class="agent-name">Emily Davis</div>
+                                    <div class="agent-stats">35 properties sold</div>
+                                </div>
+                                <div class="agent-performance">
+                                    <div class="agent-sales">$1.2M</div>
+                                    <div class="agent-label">Total Sales</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Property by Location -->
+                <div class="col-lg-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title">Properties by Location</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-4">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>New York</span>
+                                    <span class="fw-bold">324 properties</span>
+                                </div>
+                                <div class="progress" style="height: 8px;">
+                                    <div class="progress-bar bg-primary" style="width: 85%"></div>
+                                </div>
+                            </div>
+                            <div class="mb-4">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>Los Angeles</span>
+                                    <span class="fw-bold">286 properties</span>
+                                </div>
+                                <div class="progress" style="height: 8px;">
+                                    <div class="progress-bar bg-success" style="width: 75%"></div>
+                                </div>
+                            </div>
+                            <div class="mb-4">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>Chicago</span>
+                                    <span class="fw-bold">198 properties</span>
+                                </div>
+                                <div class="progress" style="height: 8px;">
+                                    <div class="progress-bar bg-warning" style="width: 52%"></div>
+                                </div>
+                            </div>
+                            <div class="mb-4">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>Miami</span>
+                                    <span class="fw-bold">156 properties</span>
+                                </div>
+                                <div class="progress" style="height: 8px;">
+                                    <div class="progress-bar bg-info" style="width: 41%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>San Francisco</span>
+                                    <span class="fw-bold">142 properties</span>
+                                </div>
+                                <div class="progress" style="height: 8px;">
+                                    <div class="progress-bar bg-danger" style="width: 37%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Sidebar Toggle
+        const sidebar = document.getElementById('sidebar');
+        const mainContent = document.getElementById('mainContent');
+        const adminHeader = document.getElementById('adminHeader');
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const mobileToggle = document.getElementById('mobileToggle');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+        sidebarToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('collapsed');
+            mainContent.classList.toggle('collapsed');
+            adminHeader.classList.toggle('collapsed');
+        });
+
+        mobileToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('mobile-open');
+            sidebarOverlay.classList.toggle('active');
+        });
+
+        sidebarOverlay.addEventListener('click', () => {
+            sidebar.classList.remove('mobile-open');
+            sidebarOverlay.classList.remove('active');
+        });
+
+        // Menu Item Active State
+        const menuItems = document.querySelectorAll('.menu-item');
+        menuItems.forEach(item => {
+            item.addEventListener('click', function(e) {
+                e.preventDefault();
+                menuItems.forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // Animate stats on load
+        document.addEventListener('DOMContentLoaded', () => {
+            const statValues = document.querySelectorAll('.stat-value');
+            statValues.forEach(stat => {
+                const finalValue = stat.textContent;
+                const isNumber = !isNaN(parseFloat(finalValue.replace(/[^0-9.]/g, '')));
+                
+                if (isNumber) {
+                    const numValue = parseFloat(finalValue.replace(/[^0-9.]/g, ''));
+                    const prefix = finalValue.match(/^[^0-9]*/)[0];
+                    const suffix = finalValue.match(/[^0-9]*$/)[0];
+                    let currentValue = 0;
+                    const increment = numValue / 50;
+                    const duration = 1500;
+                    const stepTime = duration / 50;
+
+                    const counter = setInterval(() => {
+                        currentValue += increment;
+                        if (currentValue >= numValue) {
+                            stat.textContent = finalValue;
+                            clearInterval(counter);
+                        } else {
+                            stat.textContent = prefix + currentValue.toLocaleString(undefined, {
+                                maximumFractionDigits: finalValue.includes('.') ? 1 : 0
+                            }) + suffix;
+                        }
+                    }, stepTime);
+                }
+            });
+        });
+
+        // Search functionality
+        const searchInput = document.querySelector('.search-box input');
+        searchInput.addEventListener('keyup', function(e) {
+            if (e.key === 'Enter') {
+                alert('Search functionality would be implemented here for: ' + this.value);
+            }
+        });
+
+        // Notification click
+        document.querySelectorAll('.header-icon').forEach(icon => {
+            icon.addEventListener('click', function() {
+                const type = this.querySelector('i').classList.contains('bi-bell') ? 'notifications' : 'messages';
+                alert(`${type.charAt(0).toUpperCase() + type.slice(1)} panel would open here`);
+            });
+        });
+
+        // Action buttons
+        document.querySelectorAll('.action-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const action = this.classList.contains('view') ? 'View' : 
+                              this.classList.contains('edit') ? 'Edit' : 'Delete';
+                alert(`${action} action would be performed here`);
+            });
+        });
+
+        // Quick action buttons
+        document.querySelectorAll('.quick-action-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                const action = this.querySelector('span').textContent;
+                alert(`${action} action would be performed here`);
+            });
+        });
+    </script>
+</body>
+</html>
